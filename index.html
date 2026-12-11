@@ -133,6 +133,8 @@ input.code:focus{border-color:var(--g1)}
 .hint{color:var(--dim);font-size:.85rem;text-align:center;padding:.6rem}
 .modal{position:fixed;inset:0;background:rgba(10,5,25,.8);display:none;align-items:center;justify-content:center;padding:1.2rem;z-index:20}
 .modal.on{display:flex}
+.modal .box.big{max-width:26rem;padding:3.2rem 1.5rem;align-items:center;text-align:center}
+.modal .box.big h2{font-size:2.6rem;line-height:1.05}
 .modal .box{width:100%;max-width:22rem;background:var(--panel);border-radius:1.2rem;padding:1.3rem;display:flex;flex-direction:column;gap:.8rem}
 </style>
 </head>
@@ -256,7 +258,7 @@ input.code:focus{border-color:var(--g1)}
   </div>
 </div>
 
-<div id="drawmsg" class="modal"><div class="box"><h2>It was a bore draw</h2></div></div>
+<div id="drawmsg" class="modal"><div class="box big"><h2>It was a bore draw</h2></div></div>
 
 <div id="drawdlg" class="modal">
   <div class="box">
@@ -674,7 +676,7 @@ function tShowEnd(){
     var draw=T.winner===0;
     if(draw){$('endbox').classList.add('hide');$('drawmsg').classList.add('on');}
     else $('end-sub').textContent='';
-    var left=window.WBI_FAST?1:15;
+    var left=window.WBI_FAST?1:10;
     tAuto=setInterval(function(){
       left--;
       if(!S||!S.tt||!S.tt.over){clearInterval(tAuto);tAuto=null;$('drawmsg').classList.remove('on');return;}
