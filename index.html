@@ -466,6 +466,8 @@ function runCountdown(){
 
 /* ---------- Board generation ---------- */
 var TST=null;
+var EASYC=['Real Madrid','Barcelona','Atlético','Sevilla','Valencia','PSG','Monaco','Marseille','Lyon','Bayern','Dortmund','Leverkusen','Man City','Man United','Liverpool','Chelsea','Arsenal','Tottenham','Newcastle','Aston Villa','Everton','West Ham','Inter','Milan','Juventus','Napoli','Roma','Lazio','Atalanta','Fiorentina','Ajax','PSV','Benfica','Porto','Sporting','Galatasaray','Celtic'];
+var EASYN=['Great Britain','Italy','Spain','Germany','Brazil','France','Argentina','Netherlands','Portugal','Belgium','Croatia','Uruguay','Denmark','Sweden'];
 function tStats(){
   if(TST)return TST;
   var cc={},cn={},cl={},nl={},xl={},i,n=POOL.length;
@@ -486,18 +488,18 @@ function tStats(){
 function tCount(a,b){
   var st=tStats(),key=a.t+a.k+'_'+b.t+b.k,r=st.cache[key];
   if(r)return r;
-  var s=a.list.length<=b.list.length?a:b,o=s===a?b:a,tot=0,kn=0,i,ix;
-  for(i=0;i<s.list.length;i++){ix=s.list[i];if(o.set[ix]){tot++;if(POOL[ix].s>=10)kn++;}}
-  return st.cache[key]=[tot,kn];
+  var s=a.list.length<=b.list.length?a:b,o=s===a?b:a,tot=0,kn=0,fm=0,i,ix;
+  for(i=0;i<s.list.length;i++){ix=s.list[i];if(o.set[ix]){tot++;if(POOL[ix].s>=10)kn++;if(POOL[ix].s>=30)fm++;}}
+  return st.cache[key]=[tot,kn,fm];
 }
 function tMatch(c,p){return c.t==='c'?p.k.indexOf(c.k)>-1:c.t==='n'?p.l===c.k:(p.t>>c.k&1)===1;}
 function tBoard(seed,round,easy){
   var st=tStats(),rng=mulberry32(seed*13+round*977+5);
-  var clubs=easy?st.clubs.filter(function(x){return x.list.length>=450;}):st.clubs;
-  var nats=easy?st.nats.filter(function(x){return x.list.length>=250;}):st.nats;
-  var titles=st.titles.filter(function(x){return !easy||x.k!==6;});
+  var clubs=easy?st.clubs.filter(function(x){return EASYC.indexOf(x.v)>-1;}):st.clubs;
+  var nats=easy?st.nats.filter(function(x){return EASYN.indexOf(x.v)>-1;}):st.nats;
+  var titles=st.titles.filter(function(x){return !easy||(x.k!==6&&x.k!==7);});
   if(clubs.length<8)clubs=st.clubs;if(nats.length<5)nats=st.nats;
-  var tiers=easy?[[6,5],[4,3],[2,1],[1,0]]:[[3,2],[2,1],[1,0]];
+  var tiers=easy?[[8,5,3],[6,4,2],[4,3,1],[2,1,0]]:[[3,2,0],[2,1,0],[1,0,0]];
   function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function draw(){
     var pick=[],guard=0;
@@ -519,7 +521,7 @@ function tBoard(seed,round,easy){
       if(nn.length&&A.filter(function(c){return c.t==='n';}).length!==nn.length)continue;
       A=shuffle(A);B=shuffle(B);
       var rows=rng()<0.5?A:B,cols=rows===A?B:A,ok=true;
-      for(i=0;i<3&&ok;i++)for(j=0;j<3;j++){var x=tCount(rows[i],cols[j]);if(x[0]<tiers[ti][0]||x[1]<tiers[ti][1]){ok=false;break;}}
+      for(i=0;i<3&&ok;i++)for(j=0;j<3;j++){var x=tCount(rows[i],cols[j]);if(x[0]<tiers[ti][0]||x[1]<tiers[ti][1]||x[2]<tiers[ti][2]){ok=false;break;}}
       if(ok)best={rows:rows,cols:cols};
     }
   }
