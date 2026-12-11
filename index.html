@@ -33,6 +33,7 @@ p{margin:0;line-height:1.45}
 .g2{grid-template-columns:repeat(2,1fr)}
 .g4{grid-template-columns:repeat(4,1fr)}
 .g5{grid-template-columns:repeat(5,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
 .tile{appearance:none;border:.14rem solid transparent;background:var(--panel);color:var(--txt);border-radius:.8rem;padding:.9rem .5rem;font-family:var(--cond);font-weight:600;font-size:1.25rem;letter-spacing:.04em;text-transform:uppercase;text-align:center;cursor:pointer}
 .tile small{display:block;font-family:system-ui,sans-serif;text-transform:none;letter-spacing:0;font-weight:500;font-size:.72rem;color:var(--dim);margin-top:.3rem;line-height:1.3}
 .tile.sel{border-color:var(--g1);background:rgba(52,179,92,.18)}
@@ -157,7 +158,7 @@ input.code:focus{border-color:var(--g1)}
     <li>Every row and column has a <b>club</b>, a <b>country</b> or a <b>title</b> (World Cup, Euros, Champions League, Europa League, Conference League, Ballon d'Or).</li>
     <li>Take turns (30 seconds each). Tap a square and name a player who fits <b>both</b> labels, e.g. someone who played for Real Madrid and Juventus.</li>
     <li>Players can be used as often as you like. A wrong answer skips your turn. You can also skip a turn or offer a draw.</li>
-    <li>Three in a row wins the game, then the next one starts automatically. First to the target score wins the match (or play unlimited with ∞).</li>
+    <li>Three in a row wins the game, then the next one starts automatically. First to the target score wins the match (or play Unlimited).</li>
     <li><b>Easy</b>: big clubs and countries, lots of valid players. <b>Normal</b>: every club, including lesser-known players.</li>
   </ol>
   <p class="sub" style="font-size:.75rem">Player data: Wikidata, December 2026. Some careers or titles may be incomplete.</p>
@@ -173,12 +174,10 @@ input.code:focus{border-color:var(--g1)}
     <button class="tile sel" data-cat="N">🟠 Normal<small>All clubs, harder squares</small></button>
   </div>
   <div class="label">First to</div>
-  <div class="grid g5" id="tg-tiles">
-    <button class="tile" data-tg="3">3</button>
-    <button class="tile sel" data-tg="5">5</button>
-    <button class="tile" data-tg="7">7</button>
-    <button class="tile" data-tg="9">9</button>
-    <button class="tile" data-tg="0">∞</button>
+  <div class="grid g3" id="tg-tiles">
+    <button class="tile sel" data-tg="3">3</button>
+    <button class="tile" data-tg="6">6</button>
+    <button class="tile" data-tg="0">Unlimited</button>
   </div>
   <div class="sp"></div>
   <button class="btn main" id="b-make">Create room</button>
@@ -309,7 +308,7 @@ var SIG=(function(){var h=0,t=TDB.p,i;for(i=0;i<t.length;i++)h=(h*31+t.charCodeA
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
 /* ---------- State ---------- */
-var S=null,pendingTg=5,pendingCat='N';
+var S=null,pendingTg=3,pendingCat='N';
 var $=function(id){return document.getElementById(id);};
 function show(id){
   var all=document.querySelectorAll('#app>.screen');
@@ -321,7 +320,7 @@ function show(id){
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
 function mkCode(tg,cat){return cat+tg+'-'+(1000+Math.floor(Math.random()*9000));}
 function parseCode(raw){
-  var m=/^([EN])([03579])-?(\d{4})$/.exec(String(raw||'').toUpperCase().replace(/\s+/g,''));
+  var m=/^([EN])([0-9])-?(\d{4})$/.exec(String(raw||'').toUpperCase().replace(/\s+/g,''));
   if(!m)return null;
   return{code:m[1]+m[2]+'-'+m[3],easy:m[1]==='E',target:parseInt(m[2],10),seed:parseInt(m[3],10)};
 }
