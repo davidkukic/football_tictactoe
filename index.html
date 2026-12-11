@@ -256,6 +256,8 @@ input.code:focus{border-color:var(--g1)}
   </div>
 </div>
 
+<div id="drawmsg" class="modal"><div class="box"><h2>It was a bore draw</h2></div></div>
+
 <div id="drawdlg" class="modal">
   <div class="box">
     <h2>Draw offer</h2>
@@ -424,7 +426,7 @@ function closeNet(tellOpp,keepRoom){
 }
 function lostConn(txt){
   closeNet(false);
-  $('dlg').classList.remove('on');$('sheet').classList.remove('on');$('drawdlg').classList.remove('on');
+  $('dlg').classList.remove('on');$('sheet').classList.remove('on');$('drawmsg').classList.remove('on');$('drawdlg').classList.remove('on');
   $('lost-text').textContent=txt;
   show('s-lost');
 }
@@ -553,7 +555,7 @@ function startTTT(){
   var b=tBoard(S.seed,S.round,S.easy);
   S.tt={r:S.round,rows:b.rows,cols:b.cols,cells:[null,null,null,null,null,null,null,null,null],turn:(S.round%2)+1,n:0,over:false,winner:0,line:null,bad:-1,dOff:false,dDec:false};
   $('drawdlg').classList.remove('on');
-  $('sheet').classList.remove('on');
+  $('sheet').classList.remove('on');$('drawmsg').classList.remove('on');
   $('endbox').classList.add('hide');
   show('s-ttt');
   tRender();tStartTimer();
@@ -669,14 +671,15 @@ function tShowEnd(){
     $('b-rematch').classList.remove('hide');$('b-quit').classList.remove('hide');
   }else{
     $('b-rematch').classList.add('hide');$('b-quit').classList.add('hide');
-    var n=window.WBI_FAST?1:3;
-    $('end-sub').textContent='Next game in '+n+' …';
+    var draw=T.winner===0;
+    if(draw){$('endbox').classList.add('hide');$('drawmsg').classList.add('on');}
+    else $('end-sub').textContent='';
+    var left=window.WBI_FAST?1:15;
     tAuto=setInterval(function(){
-      n--;
-      if(!S||!S.tt||!S.tt.over){clearInterval(tAuto);tAuto=null;return;}
-      if(n<=0){tGo('tn');return;}
-      $('end-sub').textContent='Next game in '+n+' …';
-    },window.WBI_FAST?60:1000);
+      left--;
+      if(!S||!S.tt||!S.tt.over){clearInterval(tAuto);tAuto=null;$('drawmsg').classList.remove('on');return;}
+      if(left<=0){$('drawmsg').classList.remove('on');tGo('tn');return;}
+    },window.WBI_FAST?60:100);
   }
   tRenderTurn();
 }
